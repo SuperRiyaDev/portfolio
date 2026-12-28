@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banking voice agent — Supriya Dutta</title>
+    <meta
+      name="description"
+      content="Case study: the control layer of a multilingual banking voice agent, with keypad PIN checks, confirmed actions, and an audit log."
+    />
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <div class="page case">
+      <nav class="nav" aria-label="Site">
+        <a class="home" href="../">supriya dutta</a>
+        <a href="../#projects">projects</a>
+        <a href="../#contact">contact</a>
+      </nav>
+
+      <p class="crumb"><a href="../#projects">← projects</a></p>
+      <h1>Banking voice agent</h1>
+      <p class="headline">
+        A phone agent that speaks the customer’s language, where the language
+        model can ask for things but never decides.
+      </p>
+
+      <dl class="facts">
+        <div>
+          <dt>role</dt>
+          <dd>Team leader; built the control layer and simulated bank</dd>
+        </div>
+        <div>
+          <dt>event</dt>
+          <dd>AU Small Finance Bank AUreka Hackathon, 2026</dd>
+        </div>
+        <div>
+          <dt>stack</dt>
+          <dd>Python, FastAPI, PostgreSQL, pgvector, React, Docker</dd>
+        </div>
+        <div>
+          <dt>code</dt>
+          <dd>
+            <a
+              href="https://github.com/adeeb018/multilingual-banking-voice-agent"
+              >GitHub ↗</a
+            >
+          </dd>
+        </div>
+      </dl>
+
+      <figure>
+        <img
+          src="../assets/projects/voice-agent.svg"
+          alt="Diagram: voice sends the request to the conversation service and the PIN straight to the control layer; only the control layer reaches the bank"
+          width="640"
+          height="400"
+        />
+        <figcaption>The PIN never passes through the language model.</figcaption>
+      </figure>
+
+      <h2>problem</h2>
+      <p>
+        Bank customers should be able to call and get help in the language they
+        speak. But a language model can be talked into things, so it can’t be
+        the part that decides who sees an account or blocks a card.
+      </p>
+
+      <h2>approach</h2>
+      <p>
+        We were a team of four, each owning one part: voice, conversation,
+        control and bank, and testing. I built the control and bank part.
+      </p>
+      <ul>
+        <li>
+          Every request goes through a control layer that refuses anything not
+          on its allow-list. The rules are in code, so nothing said on a call
+          can change them.
+        </li>
+        <li>
+          The PIN is typed on the keypad and goes straight to the control layer,
+          so it never reaches the language model. Three wrong attempts lock
+          verification for that call.
+        </li>
+        <li>
+          Card actions are read back, confirmed, and run at most once. If the
+          bank doesn’t answer, the system checks whether the action happened
+          instead of retrying blind.
+        </li>
+        <li>
+          Every decision is written to an audit log. If the log can’t be
+          written, the action doesn’t run.
+        </li>
+        <li>
+          Product questions are answered with hybrid search over the bank’s
+          documents: vector search plus keyword search in PostgreSQL.
+        </li>
+      </ul>
+
+      <h2>result</h2>
+      <p>
+        Shortlisted for the demo phase, where we presented a working prototype.
+        It runs on simulated bank data, so it has no production numbers to
+        report.
+      </p>
+
+      <p class="pager">
+        <a href="weather-news.html">← Weather news</a>
+        <a href="multi-lender.html">next: Multi-lender quoting →</a>
+      </p>
+      <footer><p>Static HTML and CSS.</p></footer>
+    </div>
+  </body>
+</html>
